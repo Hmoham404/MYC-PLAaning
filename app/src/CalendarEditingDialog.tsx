@@ -1,0 +1,41 @@
+import {useEffect,useRef,useState} from 'react';
+import {X} from 'lucide-react';
+import {capacityPerShift,key,params} from './engine';
+import {calendarDayStatus,calendarWorking,cellEditRules,dayStatusRules,type DayStatus} from './calendarEditing';
+import type {Data,Override,Plan} from './model';
+
+export type CalendarEditSelection={kind:'day';date:string}|{kind:'cell';operation:string;from:string;to:string};
+type Props={selection:CalendarEditSelection;data:Data;result:Plan;canEdit:boolean;onClose:()=>void;onApply:(rules:Override[])=>void;onDay:(date:string)=>void};
+const dateLabel=(date:string)=>new Date(date+'T12:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+export default function CalendarEditingDialog(props:Props){
+ const ref=useRef<HTMLDivElement>(null);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;ref.current?.querySelector<HTMLElement>('select,input,button')?.focus();return()=>previous?.focus()},[]);
+ const title=props.selection.kind==='day'?'Configurer le jour':'Modifier la case du planning';
+ return <div className="pd-dialog-backdrop" onClick={event=>{if(event.target===event.currentTarget)props.onClose()}}><div ref={ref} className="pd-dialog" role="dialog" aria-modal="true" aria-label={title} onKeyDown={event=>{
+  if(event.key==='Escape'){event.stopPropagation();props.onClose()}
+  if(event.key==='Tab'){const nodes=ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled)');if(!nodes?.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}
+ }}><header><h2>{title}</h2><button aria-label="Fermer la fenêtre du calendrier" onClick={props.onClose}><X size={20}/></button></header>{props.selection.kind==='day'?<DayForm {...props} date={props.selection.date}/>:<CellForm {...props} cell={props.selection}/>}</div></div>;
+}
+function DayForm({data,date,canEdit,onApply,onClose}:{data:Data;date:string;canEdit:boolean;onApply:Props['onApply'];onClose:()=>void}){
+ const [status,setStatus]=useState<DayStatus>(calendarDayStatus(data,date)),[error,setError]=useState('');
+ return <form onSubmit={event=>{event.preventDefault();try{onApply(dayStatusRules(data,date,status));onClose()}catch(error){setError(error instanceof Error?error.message:String(error))}}}>
+  <strong>{dateLabel(date)}</strong>
+  <label>Statut du jour<select aria-label="Statut du jour" value={status} disabled={!canEdit} onChange={event=>setStatus(event.target.value as DayStatus)}><option value="work">Travaillé</option><option value="leave">Congé</option><option value="rest">Repos</option></select></label>
+  {error&&<div className="pd-dialog-error" role="alert">{error}</div>}
+  <div className="pd-calendar-dialog-actions"><button type="button" className="pd-outline" onClick={onClose}>Annuler</button><button className="pd-primary" disabled={!canEdit}>Appliquer le jour</button></div>
+ </form>;
+}
+function CellForm({data,result,cell,canEdit,onApply,onClose,onDay}:{data:Data;result:Plan;cell:Extract<CalendarEditSelection,{kind:'cell'}>;canEdit:boolean;onApply:Props['onApply'];onClose:()=>void;onDay:Props['onDay']}){
+ const op=data.operations.find(op=>op.id===cell.operation)!,first=result.dates.find(date=>date>=cell.from&&date<=cell.to&&calendarWorking(data,op,date))??cell.from,p=params(data,op,first);
+ const [quantity,setQuantity]=useState(String(capacityPerShift(p,op.hours))),[duration,setDuration]=useState(()=>{const minutes=Math.round(p.hours*60);return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')}),[error,setError]=useState('');
+ const shifts=result.cells[key(op.id,first)]?.assignedShifts??result.cells[key(op.id,first)]?.shifts??p.shifts,closed=!result.dates.some(date=>date>=cell.from&&date<=cell.to&&calendarWorking(data,op,date));
+ return <form onSubmit={event=>{event.preventDefault();const [hours,minutes]=duration.split(':').map(Number);try{onApply(cellEditRules(data,op.id,cell.from,cell.to,Number(quantity),hours+minutes/60));onClose()}catch(error){setError(error instanceof Error?error.message:String(error))}}}>
+  <strong>{data.products.find(product=>product.id===op.product)?.name} · {op.name}</strong><span>{cell.from===cell.to?dateLabel(cell.from):`${dateLabel(cell.from)} → ${dateLabel(cell.to)}`}</span>
+  <label>Postes affectés<input aria-label="Postes affectés à la case" value={shifts} readOnly/></label>
+  <div className="pd-dialog-fields"><label>Quantité brute / poste / machine<input aria-label="Quantité par poste de la case" type="number" min="1" step="1" required value={quantity} disabled={!canEdit||closed} onChange={event=>setQuantity(event.target.value)}/></label><label>Durée par poste<input aria-label="Durée par poste de la case" type="time" step="60" required value={duration} disabled={!canEdit||closed} onChange={event=>setDuration(event.target.value)}/></label></div>
+  {!closed&&<span>Capacité brute / jour : {(Math.max(0,Number(quantity)||0)*shifts*op.machines.length).toLocaleString('fr-FR')} pcs</span>}
+  {closed&&<button type="button" className="pd-outline" onClick={()=>onDay(cell.from)}>Configurer ce jour fermé</button>}
+  {error&&<div className="pd-dialog-error" role="alert">{error}</div>}
+  <div className="pd-calendar-dialog-actions"><button type="button" className="pd-outline" onClick={onClose}>Annuler</button><button className="pd-primary" disabled={!canEdit||closed}>Mettre à jour la case</button></div>
+ </form>;
+}

@@ -1,0 +1,14 @@
+import {it,expect} from 'vitest';
+import raw from './workbook-source.json';
+import {calculateWorkbook,type WorkbookSource,type SheetOverrides} from './workbookEngine';
+import {weeklyProcesses,weekDates,setWeeklyProcess,processDay,distributeWeeklyGoal} from './weeklyPlanning';
+const source=raw as WorkbookSource;
+const injection=weeklyProcesses.find(p=>p.id==='ki')!;
+const assembly=weeklyProcesses.find(p=>p.id==='ka')!;
+it('sélectionne toute la semaine ISO y compris les jours hors du filtre visible',()=>{expect(weekDates(source,'2026-12-24')).toEqual(['2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27'])});
+it('règle équipes et objectif puis recalcule production, stocks et MOD',()=>{const overrides=setWeeklyProcess(source,{},injection,['2026-12-22'],{teams:3,capacity:5000});const r=calculateWorkbook(source,overrides);expect(r.values.Q9).toBe(15000);expect(r.values.Q12).toBe(65000);expect(r.values.Q63).toBe(9);expect(r.values.Q65).toBe(6)});
+it('la MOD hebdomadaire ne modifie pas le coefficient global ou les autres semaines',()=>{let overrides=setWeeklyProcess(source,{},injection,['2026-12-22'],{people:4});let r=calculateWorkbook(source,overrides);expect(r.values.Q63).toBe(12);expect(r.values.B57).toBe(3);expect(r.values.AD63).toBe(source.cells.AD63.v);overrides=setWeeklyProcess(source,overrides,injection,['2026-12-22'],{people:5,teams:3});r=calculateWorkbook(source,overrides);expect(r.values.Q63).toBe(15);expect(r.values.Q65).toBe(6);expect(r.values.Q67).toBeCloseTo(23.1);expect(r.values.B57).toBe(3)});
+it('répartit un objectif sur des jours cochés, avec trois équipes maximum',()=>{const dates=['2026-12-22','2026-12-23'];const target=distributeWeeklyGoal(source,{},assembly,dates,60000);expect(target.uncovered).toBe(6000);const r=calculateWorkbook(source,target.overrides);expect(dates.reduce((n,d)=>n+processDay(source,r,d,assembly).quantity,0)).toBe(54000);expect(r.values.Q6).toBe(3);expect(r.values.R6).toBe(3)});
+it('une activation AROMA avant son lancement source reçoit un calcul de production valide',()=>{const p=weeklyProcesses.find(p=>p.id==='ai')!;const o=setWeeklyProcess(source,{},p,['2026-12-22'],{teams:2,capacity:4500});const r=calculateWorkbook(source,o);expect(r.values.Q32).toBe(9000);expect(processDay(source,r,'2026-12-22',p).quantity).toBe(9000)});
+it('préserve les réglages de MOD des autres produits du même département',()=>{const aroma=weeklyProcesses.find(p=>p.id==='ai')!;let o:SheetOverrides=setWeeklyProcess(source,{},injection,['2026-12-22'],{people:4});o=setWeeklyProcess(source,o,aroma,['2026-12-22'],{people:2,teams:1,capacity:4500});const r=calculateWorkbook(source,o);expect(r.values.Q63).toBe(14);expect(r.values.B58).toBe(3)});
+it('refuse une MOD négative et plus de trois équipes',()=>{expect(()=>setWeeklyProcess(source,{},assembly,['2026-12-22'],{people:-1})).toThrow();expect(()=>setWeeklyProcess(source,{},assembly,['2026-12-22'],{teams:4})).toThrow()});

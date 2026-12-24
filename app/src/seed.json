@@ -1,0 +1,580 @@
+{
+  "products": [
+    {
+      "id": "kiko",
+      "name": "KIKO",
+      "reference": "KIKO-REF",
+      "customer": "KIKO",
+      "finished": "kiko-finished"
+    },
+    {
+      "id": "aroma",
+      "name": "AROMA",
+      "reference": "AROMA-REF",
+      "customer": "AROMA",
+      "finished": "aroma-finished"
+    },
+    {
+      "id": "belotti",
+      "name": "BELOTTI",
+      "reference": "BELOTTI-REF",
+      "customer": "BELOTTI",
+      "finished": "belotti-finished"
+    }
+  ],
+  "operations": [
+    {
+      "id": "k-cover",
+      "product": "kiko",
+      "name": "Cover injecté",
+      "department": "Injection",
+      "output": "k-cover",
+      "inputs": [],
+      "machines": [
+        "P-COVER"
+      ],
+      "capacity": 4800,
+      "operators": 1,
+      "shifts": 2,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 88000,
+      "yield": 1
+    },
+    {
+      "id": "k-base",
+      "product": "kiko",
+      "name": "Base injectée",
+      "department": "Injection",
+      "output": "k-base",
+      "inputs": [],
+      "machines": [
+        "P-BASE"
+      ],
+      "capacity": 4800,
+      "operators": 1,
+      "shifts": 2,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 0,
+      "yield": 1
+    },
+    {
+      "id": "k-insert",
+      "product": "kiko",
+      "name": "Insert injecté",
+      "department": "Injection",
+      "output": "k-insert",
+      "inputs": [],
+      "machines": [
+        "P-INSERT"
+      ],
+      "capacity": 4800,
+      "operators": 1,
+      "shifts": 2,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 0,
+      "yield": 1
+    },
+    {
+      "id": "k-weld",
+      "product": "kiko",
+      "name": "Base soudée",
+      "department": "Soudure",
+      "output": "k-weld",
+      "inputs": [
+        {
+          "item": "k-base",
+          "quantity": 1
+        },
+        {
+          "item": "k-insert",
+          "quantity": 1
+        }
+      ],
+      "machines": [
+        "W-01"
+      ],
+      "capacity": 4800,
+      "operators": 2,
+      "shifts": 2,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 120000,
+      "yield": 1
+    },
+    {
+      "id": "k-meta-cover",
+      "product": "kiko",
+      "name": "Cover métallisé",
+      "department": "Métallisation",
+      "output": "k-meta-cover",
+      "inputs": [
+        {
+          "item": "k-cover",
+          "quantity": 1
+        }
+      ],
+      "machines": [
+        "META-01"
+      ],
+      "capacity": 38000,
+      "operators": 26,
+      "shifts": 1,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 50000,
+      "yield": 1
+    },
+    {
+      "id": "k-meta-base",
+      "product": "kiko",
+      "name": "Base métallisée",
+      "department": "Métallisation",
+      "output": "k-meta-base",
+      "inputs": [
+        {
+          "item": "k-weld",
+          "quantity": 1
+        }
+      ],
+      "machines": [
+        "META-01"
+      ],
+      "capacity": 38000,
+      "operators": 26,
+      "shifts": 1,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 30000,
+      "yield": 1
+    },
+    {
+      "id": "k-print",
+      "product": "kiko",
+      "name": "Base sérigraphiée",
+      "department": "Sérigraphie",
+      "output": "k-print",
+      "inputs": [
+        {
+          "item": "k-meta-base",
+          "quantity": 1
+        }
+      ],
+      "machines": [
+        "SER-01"
+      ],
+      "capacity": 13000,
+      "operators": 5,
+      "shifts": 1,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 10000,
+      "yield": 1
+    },
+    {
+      "id": "k-assembly",
+      "product": "kiko",
+      "name": "Assemblage",
+      "department": "Assemblage",
+      "output": "kiko-finished",
+      "inputs": [
+        {
+          "item": "k-print",
+          "quantity": 1
+        },
+        {
+          "item": "k-meta-cover",
+          "quantity": 1
+        }
+      ],
+      "machines": [
+        "ASS-K"
+      ],
+      "capacity": 9000,
+      "operators": 13,
+      "shifts": 1,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 60000,
+      "yield": 1
+    },
+    {
+      "id": "a-inj",
+      "product": "aroma",
+      "name": "Composant injecté",
+      "department": "Injection",
+      "output": "a-inj",
+      "inputs": [],
+      "machines": [
+        "P-AROMA"
+      ],
+      "capacity": 4500,
+      "operators": 1,
+      "shifts": 3,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 0,
+      "yield": 1
+    },
+    {
+      "id": "a-print",
+      "product": "aroma",
+      "name": "Sérigraphie",
+      "department": "Sérigraphie",
+      "output": "a-print",
+      "inputs": [
+        {
+          "item": "a-inj",
+          "quantity": 1
+        }
+      ],
+      "machines": [
+        "SER-01"
+      ],
+      "capacity": 13000,
+      "operators": 7,
+      "shifts": 2,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 0,
+      "yield": 1
+    },
+    {
+      "id": "a-paint",
+      "product": "aroma",
+      "name": "Peinture",
+      "department": "Peinture",
+      "output": "a-paint",
+      "inputs": [
+        {
+          "item": "a-print",
+          "quantity": 1
+        }
+      ],
+      "machines": [
+        "PAINT-01"
+      ],
+      "capacity": 13000,
+      "operators": 20,
+      "shifts": 1,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 0,
+      "yield": 1
+    },
+    {
+      "id": "a-assembly",
+      "product": "aroma",
+      "name": "Assemblage",
+      "department": "Assemblage",
+      "output": "aroma-finished",
+      "inputs": [
+        {
+          "item": "a-paint",
+          "quantity": 1
+        }
+      ],
+      "machines": [
+        "ASS-A"
+      ],
+      "capacity": 13000,
+      "operators": 13,
+      "shifts": 1,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 0,
+      "yield": 1
+    },
+    {
+      "id": "b-store",
+      "product": "belotti",
+      "name": "Stock magasin / réception",
+      "department": "Magasin",
+      "output": "b-store",
+      "inputs": [],
+      "machines": [
+        "RECEPTION"
+      ],
+      "capacity": 25000,
+      "operators": 0,
+      "shifts": 0,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 0,
+      "yield": 1
+    },
+    {
+      "id": "b-meta",
+      "product": "belotti",
+      "name": "Métallisation",
+      "department": "Métallisation",
+      "output": "belotti-finished",
+      "inputs": [
+        {
+          "item": "b-store",
+          "quantity": 1
+        }
+      ],
+      "machines": [
+        "META-01"
+      ],
+      "capacity": 25000,
+      "operators": 26,
+      "shifts": 1,
+      "scrap": 0,
+      "transfer": 1,
+      "setupHours": 0,
+      "hours": 7.5,
+      "safety": 0,
+      "initial": 0,
+      "yield": 1
+    }
+  ],
+  "orders": [
+    {
+      "id": "KIKO-31",
+      "product": "kiko",
+      "quantity": 75000,
+      "etd": "2027-01-05",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "AE4"
+    },
+    {
+      "id": "KIKO-40",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-01-14",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "AN4"
+    },
+    {
+      "id": "KIKO-44",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-01-18",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "AR4"
+    },
+    {
+      "id": "KIKO-56",
+      "product": "kiko",
+      "quantity": 150000,
+      "etd": "2027-01-30",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "BD4"
+    },
+    {
+      "id": "BELOTTI-62",
+      "product": "belotti",
+      "quantity": 80000,
+      "etd": "2027-02-05",
+      "priority": 2,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "BJ49"
+    },
+    {
+      "id": "KIKO-75",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-02-18",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "BW4"
+    },
+    {
+      "id": "BELOTTI-83",
+      "product": "belotti",
+      "quantity": 130000,
+      "etd": "2027-02-26",
+      "priority": 2,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "CE49"
+    },
+    {
+      "id": "KIKO-91",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-03-06",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "CM4"
+    },
+    {
+      "id": "KIKO-101",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-03-16",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "CW4"
+    },
+    {
+      "id": "AROMA-104",
+      "product": "aroma",
+      "quantity": 100000,
+      "etd": "2027-03-19",
+      "priority": 2,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "CZ26"
+    },
+    {
+      "id": "KIKO-108",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-03-23",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "DD4"
+    },
+    {
+      "id": "KIKO-112",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-03-27",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "DH4"
+    },
+    {
+      "id": "AROMA-115",
+      "product": "aroma",
+      "quantity": 125000,
+      "etd": "2027-03-30",
+      "priority": 2,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "DK26"
+    },
+    {
+      "id": "BELOTTI-115",
+      "product": "belotti",
+      "quantity": 80000,
+      "etd": "2027-03-30",
+      "priority": 2,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "DK49"
+    },
+    {
+      "id": "KIKO-129",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-04-13",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "DY4"
+    },
+    {
+      "id": "KIKO-136",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-04-20",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "EF4"
+    },
+    {
+      "id": "KIKO-143",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-04-27",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "EM4"
+    },
+    {
+      "id": "KIKO-150",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-05-04",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "ET4"
+    },
+    {
+      "id": "KIKO-157",
+      "product": "kiko",
+      "quantity": 100000,
+      "etd": "2027-05-11",
+      "priority": 3,
+      "margin": 7,
+      "delivered": 0,
+      "sourceCell": "FA4"
+    }
+  ],
+  "settings": {
+    "start": "2026-12-21",
+    "days": 365,
+    "available": 90,
+    "absence": 0.1,
+    "absenceMethod": "excel",
+    "support": 5,
+    "saturday": false,
+    "sunday": false,
+    "skillCapacity": {}
+  },
+  "overrides": [],
+  "actuals": [],
+  "receipts": []
+}

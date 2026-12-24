@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+import {afterEach,beforeEach,it,expect} from 'vitest';
+import {cleanup,render,screen,fireEvent,waitFor} from '@testing-library/react';
+import App from './App';
+import {localKey} from './persistence';
+import type {Data} from './model';
+const fixture=():Data=>({products:[{id:'p',name:'KIKO',customer:'KIKO',reference:'REF',finished:'finished'}],operations:[{id:'a',product:'p',name:'Assemblage',department:'Assemblage',output:'finished',inputs:[],machines:['ASS-1'],capacity:100,operators:1,shifts:1,yield:1,scrap:0,transfer:1,setupHours:0,hours:7.5,safety:0,initial:0}],orders:[{id:'BC-1',product:'p',quantity:300,etd:'2027-01-08',priority:3,margin:0,delivered:0}],settings:{start:'2027-01-04',days:10,available:3,absence:0,absenceMethod:'present',support:0,saturday:false,sunday:false,skillCapacity:{},dispatch:'earliest'},overrides:[],actuals:[],receipts:[]});
+const state=()=>JSON.parse(localStorage.getItem(localKey)!);
+beforeEach(()=>{localStorage.clear();history.replaceState(null,'','/');const data=fixture();localStorage.setItem(localKey,JSON.stringify({data,baseline:structuredClone(data),versions:[],scenarios:[]}))});
+afterEach(()=>{cleanup();localStorage.clear();history.replaceState(null,'','/')});
+it('crée un client avec sa gamme puis sa commande, et conserve les processus au rechargement',async()=>{
+ const {unmount}=render(<App/>);
+ fireEvent.change(screen.getByLabelText('Stock initial tableau KIKO · Assemblage'),{target:{value:'25'}});fireEvent.blur(screen.getByLabelText('Stock initial tableau KIKO · Assemblage'));
+ fireEvent.click(screen.getByRole('button',{name:/Commandes clients/}));
+ fireEvent.click(screen.getByRole('button',{name:'Ajouter un client'}));
+ expect(screen.getByRole('img',{name:'Enchaînement des processus de fabrication'})).toBeTruthy();
+ fireEvent.change(screen.getByLabelText('Nom du nouveau client'),{target:{value:'ACME'}});
+ fireEvent.change(screen.getByLabelText('Nom du nouveau produit'),{target:{value:'Boîtier'}});
+ fireEvent.change(screen.getByLabelText('Valeur de capacité'),{target:{value:'200'}});
+ fireEvent.click(screen.getByRole('button',{name:'Créer le client et sa gamme'}));
+ await waitFor(()=>expect(screen.getByRole('dialog',{name:'Nouvelle commande'})).toBeTruthy());
+ expect((screen.getByLabelText('Client de la commande') as HTMLInputElement).value).toBe('ACME');
+ const productId=(screen.getByLabelText('Produit nouvelle commande') as HTMLSelectElement).value;
+ expect(productId).not.toBe('p');
+ fireEvent.change(screen.getByLabelText('Nouvelle référence commande'),{target:{value:'ACME-1'}});
+ fireEvent.change(screen.getByLabelText('Quantité nouvelle commande'),{target:{value:'200'}});
+ fireEvent.change(screen.getByLabelText('ETD nouvelle commande'),{target:{value:'2027-01-12'}});
+ fireEvent.click(screen.getByRole('button',{name:'Ajouter et recalculer le planning'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());
+ await waitFor(()=>expect(state().data.orders.some((o:any)=>o.id==='ACME-1'&&o.product===productId)).toBe(true));
+ expect(state().data.operations.find((op:any)=>op.product===productId)).toMatchObject({capacity:200,initial:0,machines:['ASS-1']});
+ expect(state().data.operations.find((op:any)=>op.id==='a').initial).toBe(25);
+ expect(state().data.orders.some((o:any)=>o.id==='BC-1')).toBe(true);
+ unmount();render(<App/>);
+ expect(screen.getByRole('button',{name:'Boîtier'})).toBeTruthy();
+ expect(state().data.products.find((p:any)=>p.id===productId)?.customer).toBe('ACME');
+});
+it('conserve le stock modifié dans le tableau après rechargement sans réappliquer celui du classeur',async()=>{
+ const data=fixture();data.operations[0].id='k-assembly';data.operations[0].initial=60000;
+ localStorage.setItem(localKey,JSON.stringify({data,baseline:structuredClone(data),versions:[],scenarios:[]}));
+ const {unmount}=render(<App/>);
+ fireEvent.change(screen.getByLabelText('Stock initial tableau KIKO · Assemblage'),{target:{value:'90000'}});fireEvent.blur(screen.getByLabelText('Stock initial tableau KIKO · Assemblage'));
+ await waitFor(()=>expect(state().data.operations[0].initial).toBe(90000));
+ unmount();render(<App/>);
+ expect((screen.getByLabelText('Stock initial tableau KIKO · Assemblage') as HTMLInputElement).value).toBe('90000');
+ fireEvent.click(screen.getByRole('button',{name:'Enregistrer le planning'}));
+ await waitFor(()=>expect(state().versions.at(-1).data.operations[0].initial).toBe(90000));
+ expect(state().baseline.operations[0].initial).toBe(60000);
+});
+it('ouvre directement le planning mensuel et isole les commandes dans une fenêtre annulable',async()=>{
+ render(<App/>);expect(screen.getByRole('table',{name:'Planning mensuel par équipes'})).toBeTruthy();expect(screen.queryByRole('dialog')).toBeNull();expect(screen.queryByText('Une vision claire de votre production.')).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'Commandes / Règles'}));expect(screen.getByRole('dialog',{name:'Commandes / Règles'})).toBeTruthy();
+ fireEvent.change(screen.getByLabelText('MOD Plan IA'),{target:{value:'0'}});fireEvent.click(screen.getByRole('button',{name:'Fermer Commandes / Règles'}));
+ expect(screen.queryByRole('dialog')).toBeNull();await waitFor(()=>expect(state().data.settings.available).toBe(3));
+ fireEvent.click(screen.getByRole('button',{name:'Commandes / Règles'}));expect((screen.getByLabelText('MOD Plan IA') as HTMLInputElement).value).toBe('3');fireEvent.keyDown(window,{key:'Escape'});expect(screen.queryByRole('dialog')).toBeNull();
+});
+it('génère depuis la fenêtre puis conserve une version et revient du tableau Excel à l’accueil',async()=>{
+ render(<App/>);fireEvent.click(screen.getByRole('button',{name:'Commandes / Règles'}));fireEvent.change(screen.getByLabelText('Référence commande IA'),{target:{value:'CLIENT-2'}});fireEvent.change(screen.getByLabelText('Quantité commande IA'),{target:{value:'100'}});fireEvent.change(screen.getByLabelText('ETD commande IA'),{target:{value:'2027-01-08'}});fireEvent.click(screen.getByRole('button',{name:'Générer le planning'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());await waitFor(()=>expect(state().data.orders).toHaveLength(2));
+ fireEvent.click(screen.getByRole('button',{name:'Enregistrer le planning'}));await waitFor(()=>expect(state().versions).toHaveLength(1));
+ expect(state().baseline).toEqual(fixture());fireEvent.click(screen.getByRole('button',{name:'Planning enregistré'}));expect(screen.getByRole('table',{name:'Planning enregistré en vue Excel'})).toBeTruthy();expect(window.location.hash).toBe('#planning-enregistre');
+ fireEvent.click(screen.getByRole('button',{name:'Revenir au planning'}));expect(screen.getByRole('table',{name:'Planning mensuel par équipes'})).toBeTruthy();expect(window.location.hash).toBe('');
+});
+it('garde la version Excel enregistrée quand la simulation continue et restaure l’accueil au rechargement',async()=>{
+ const {unmount,container}=render(<App/>);fireEvent.click(screen.getByRole('button',{name:'Enregistrer le planning'}));await waitFor(()=>expect(state().versions).toHaveLength(1));const saved=JSON.stringify(state().versions[0].data);
+ fireEvent.change(screen.getByLabelText('Équipes semaine · Assemblage'),{target:{value:'0'}});await waitFor(()=>expect(state().data.overrides.at(-1).shifts).toBe(0));expect(JSON.stringify(state().versions[0].data)).toBe(saved);
+ fireEvent.click(screen.getByRole('button',{name:'Planning enregistré'}));const cell=container.querySelector('[data-operation="a"][data-date="2027-01-04"][data-kind="production"]') as HTMLElement;expect(cell.dataset.value).toBe('100');
+ fireEvent.click(screen.getByRole('button',{name:'Revenir au planning'}));expect((screen.getByLabelText('Équipes semaine · Assemblage') as HTMLInputElement).value).toBe('0');unmount();
+ render(<App/>);expect(screen.getByRole('table',{name:'Planning mensuel par équipes'})).toBeTruthy();expect(state().data.overrides.some((v:{from:string;shifts?:number})=>v.from==='2027-01-04'&&v.shifts===0)).toBe(true);fireEvent.click(screen.getByRole('button',{name:'KIKO · Assemblage 2027-01-04 : 0 équipes'}));expect((screen.getByLabelText('Équipes semaine · Assemblage') as HTMLInputElement).value).toBe('0');expect(JSON.stringify(state().versions[0].data)).toBe(saved);
+});

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "KIKO-6",
+    "product": "kiko",
+    "quantity": 25000,
+    "etd": "2026-12-12",
+    "priority": 3,
+    "margin": 7,
+    "delivered": 0
+  }
+]

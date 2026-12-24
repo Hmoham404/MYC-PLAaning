@@ -1,0 +1,157 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+/* Visual refinement layer — loaded last. Colours, spacing and type only; no behaviour. */
+:root{--myc-ink:#14211c;--myc-muted:#4f625a;--myc-line:#d7e0dc;--myc-paper:#f3f6f5;--myc-card:#fff;--myc-green:#0b4d3e;--myc-green-2:#0a6b58;--myc-mint:#e4f2ed;--myc-radius:8px;--myc-shadow:0 1px 2px rgba(11,45,36,.06),0 4px 14px rgba(11,45,36,.05)}
+.pd-app{background:var(--myc-paper);color:var(--myc-ink);-webkit-font-smoothing:antialiased}
+.pd-app :focus-visible{outline:2px solid #1b8f78;outline-offset:2px;border-radius:4px}
+
+/* Header: quieter, one solid colour */
+.pd-app .pd-header{height:58px;background:var(--myc-green);border-bottom:1px solid #06352a;padding:0 24px;gap:20px}
+.pd-app .pd-logo>b{font-size:34px;font-weight:600;letter-spacing:.5px}
+.pd-app .pd-logo>span{font-size:9px!important;line-height:1.15;letter-spacing:.9px;border-left-color:#6fa596;opacity:.9}
+.pd-app .pd-header h1{font-size:19px!important;font-weight:600;border-left-color:#4f8a7a;padding-left:20px;letter-spacing:0}
+
+/* Toolbar */
+.pd-app .pd-toolbar{padding:16px 24px 14px;gap:18px}
+.pd-app .pd-month{border-right-color:var(--myc-line)}
+.pd-app .pd-month strong{font-size:20px!important;font-weight:650}
+.pd-app .pd-month button{border-radius:6px;color:var(--myc-green)}
+.pd-app .pd-month button:hover{background:var(--myc-mint)}
+.pd-app .pd-products{gap:0;border:1px solid #b7c6bf;border-radius:var(--myc-radius);overflow:hidden;background:#fff}
+.pd-app .pd-products button{border:0;border-right:1px solid var(--myc-line);border-radius:0;box-shadow:none;min-width:96px;font-size:15px!important;font-weight:600;padding:9px 16px;color:var(--myc-muted);background:#fff}
+.pd-app .pd-products button:last-child{border-right:0}
+.pd-app .pd-products button:hover{background:#f1f7f4}
+.pd-app .pd-products button.active{background:var(--myc-green);color:#fff;box-shadow:none}
+.pd-app .pd-outline,.pd-app .pd-primary{border-radius:6px;min-height:38px;padding:8px 14px;transition:background .12s,box-shadow .12s}
+.pd-app .pd-outline{border-color:#9db8ae;color:var(--myc-green);background:#fff}
+.pd-app .pd-outline:hover:not(:disabled){background:var(--myc-mint)}
+.pd-app .pd-primary{background:var(--myc-green-2);border-color:var(--myc-green-2);box-shadow:none}
+.pd-app .pd-primary:hover:not(:disabled){background:var(--myc-green)}
+
+/* Summary strip */
+.pd-app .pd-summary{background:var(--myc-card);border-color:var(--myc-line);border-radius:var(--myc-radius);box-shadow:var(--myc-shadow);padding:14px 6px}
+.pd-app .pd-summary>div{border-left-color:var(--myc-line)}
+.pd-app .pd-summary span{color:var(--myc-muted);font-size:13px!important;font-weight:500}
+.pd-app .pd-summary strong{font-size:22px!important;font-variant-numeric:tabular-nums;color:var(--myc-green)}
+.pd-app .pd-summary small{font-size:12px!important;color:var(--myc-muted)}
+.pd-app .pd-badge{font-size:13px!important;font-weight:600;border-radius:999px;padding:4px 10px}
+
+/* Section headings and notes */
+.pd-app .pd-section-heading h2,.pd-app .pd-simulation h2{font-size:20px!important;letter-spacing:-.2px;color:var(--myc-green)}
+.pd-app .pd-section-heading>span,.pd-app .pd-data-note,.pd-app .pd-simulation-note,.pd-app .pd-matrix-modes span{font-size:12.5px!important;color:var(--myc-muted);line-height:1.55}
+.pd-app .pd-matrix-modes{gap:0;margin-bottom:18px}
+.pd-app .pd-matrix-modes button{font-size:14px!important;border-radius:0;border-color:#b7c6bf;margin-left:-1px;padding:7px 16px;color:var(--myc-muted)}
+.pd-app .pd-matrix-modes button:first-of-type{border-radius:6px 0 0 6px;margin-left:0}
+.pd-app .pd-matrix-modes button:last-of-type{border-radius:0 6px 6px 0}
+.pd-app .pd-matrix-modes button.active{background:var(--myc-green);border-color:var(--myc-green);color:#fff;position:relative}
+
+/* The planning matrix */
+.pd-app .pd-grid-wrap{border-color:#c4d2cb;border-radius:var(--myc-radius);box-shadow:var(--myc-shadow);background:#fff}
+.pd-app .pd-grid{font-variant-numeric:tabular-nums}
+.pd-app .pd-grid th,.pd-app .pd-grid td{border-right-color:#e3eae6;border-bottom-color:#e8eeea}
+.pd-app .pd-grid thead tr:first-child th{background:var(--myc-mint);color:var(--myc-green);font-size:14px!important;font-weight:650;letter-spacing:.2px}
+.pd-app .pd-grid thead tr:last-child th{background:#fafcfb;color:#2c3f37;font-size:13px!important;font-weight:600}
+.pd-app .pd-grid .pd-row-label{background:#fbfcfb;box-shadow:1px 0 0 var(--myc-line);color:var(--myc-ink);font-size:14px!important}
+.pd-app .pd-grid tbody tr:hover>td:not(.pd-weekend):not(.pd-day-closed){background:#f5faf8}
+.pd-app .pd-grid tbody tr:hover>.pd-row-label{background:#eef6f3}
+.pd-app .pd-team{border-radius:5px;font-size:14px!important;font-weight:650;box-shadow:none;transition:filter .1s}
+.pd-app .pd-team:hover{filter:brightness(.94)}
+.pd-app .pd-team.team-0{color:#8ba096}
+.pd-app .team-1{background:#a8e6d3}.pd-app .team-2{background:#6fc7b4}.pd-app .team-3{background:#0b5a48}
+.pd-app .pd-total th,.pd-app .pd-total td{background:#eef4f1;color:var(--myc-green);font-size:14px!important}
+.pd-app .pd-weekend{background:#fdf1ef!important}
+.pd-app .pd-legend{font-size:13px!important;gap:20px;color:var(--myc-muted)}
+.pd-app .pd-legend i{width:16px;height:16px;border-radius:4px}
+
+/* Simulation panel: plain card instead of tinted gradient */
+.pd-app .pd-simulation{background:var(--myc-card);border:1px solid var(--myc-line);border-radius:10px;box-shadow:var(--myc-shadow);padding:20px 18px}
+.pd-app .pd-control>label{color:#22352d;font-weight:500}
+.pd-app .pd-control select,.pd-app .pd-control input:not([type=checkbox]),.pd-app .pd-stepper{border-color:#b7c6bf;border-radius:6px;background:#fff}
+.pd-app .pd-control select:hover,.pd-app .pd-control input:hover{border-color:#7fa597}
+.pd-app .pd-stepper button{background:#f3f7f5}
+.pd-app .pd-impact{background:var(--myc-green);border-radius:10px;box-shadow:none}
+.pd-app .pd-impact h3{font-size:18px!important}
+.pd-app .pd-impact>strong{font-size:18px!important}
+.pd-app .pd-reset{color:var(--myc-green-2)}
+
+/* Orders, dialogs, tables */
+.pd-app .pd-command-workspace,.pd-app .pd-closing-stock,.pd-app .pd-shift-details,.pd-app .pd-order-details{border-color:var(--myc-line);border-radius:var(--myc-radius);box-shadow:var(--myc-shadow)}
+.pd-app .pd-command-table th{background:var(--myc-mint);color:#2c4a3e;font-size:13px!important}
+.pd-app .pd-command-table td{color:#22352d}
+.pd-app .pd-command-table small{font-size:12px!important;color:var(--myc-muted)}
+.pd-app .pd-bilan-wrap{border-color:#c4d2cb;border-radius:var(--myc-radius);box-shadow:var(--myc-shadow)}
+.pd-app .pd-bilan thead th{background:var(--myc-mint);color:var(--myc-green)}
+.pd-app .pd-bilan tbody tr:hover>*{background:#f5faf8}
+.pd-dialog{border-radius:12px;box-shadow:0 24px 80px rgba(8,41,31,.35)}
+.pd-dialog header h2{font-size:20px!important;color:var(--myc-green)}
+.pd-dialog label{font-size:13px!important;color:var(--myc-muted)}
+.pd-dialog-backdrop{backdrop-filter:blur(2px)}
+.auto-excel-reset{border-color:var(--myc-green-2)!important;color:var(--myc-green-2)!important;border-radius:6px!important}
+
+@media (prefers-reduced-motion:reduce){.pd-app *{transition:none!important}}
+
+/* ===== Pass 2 : structure, hierarchy and rhythm ===== */
+:root{--font-app:"Manrope","Segoe UI Variable Text","Segoe UI",Arial,sans-serif;--myc-bg:#eaf0ee;--myc-accent:#14a085}
+.pd-app{background:var(--myc-bg);font-feature-settings:"tnum" 1,"cv11" 1}
+.pd-app .pd-header{background:linear-gradient(100deg,#07382d,#0b4d3e 55%,#0e6350);box-shadow:0 2px 10px rgba(5,40,31,.25);position:sticky;top:0;z-index:20}
+.pd-app .pd-header h1{font-weight:700;letter-spacing:.2px}
+
+/* Toolbar as one floating card */
+.pd-app .pd-toolbar{margin:18px 24px 14px;padding:12px 16px;background:#fff;border:1px solid var(--myc-line);border-radius:14px;box-shadow:var(--myc-shadow);gap:14px 18px;min-height:0}
+.pd-app .pd-month strong{font-weight:800;color:var(--myc-green);min-width:150px}
+.pd-app .pd-view-switch{background:#edf3f0;border-radius:9px;padding:3px;border:0;gap:2px}
+.pd-app .pd-view-switch button{border:0;border-radius:7px;padding:6px 14px;color:var(--myc-muted);font-weight:600;background:transparent}
+.pd-app .pd-view-switch button[aria-pressed=true],.pd-app .pd-view-switch button.active{background:#fff;color:var(--myc-green);box-shadow:0 1px 3px rgba(5,40,31,.18)}
+.pd-app .pd-products{border:0;background:transparent;gap:6px;overflow:visible;flex-wrap:wrap}
+.pd-app .pd-products button{border:1px solid #c3d2cb;border-radius:999px;min-width:0;padding:7px 15px;font-size:14px!important;background:#fff;color:#2f4a40}
+.pd-app .pd-products button.active{background:var(--myc-green);border-color:var(--myc-green);color:#fff}
+.pd-app .pd-products button:last-child{border-right:1px solid #c3d2cb}
+.pd-app .pd-products button.active:last-child{border-color:var(--myc-green)}
+.pd-app .pd-toolbar-actions{gap:8px}
+.pd-app .pd-outline{border-color:#c3d2cb;border-radius:9px;font-weight:600}
+.pd-app .pd-primary{border-radius:9px;padding:9px 18px;box-shadow:0 2px 6px rgba(10,107,88,.35)}
+
+/* KPI cards */
+.pd-app .pd-summary{background:transparent;border:0;box-shadow:none;padding:0;gap:14px;margin:0 24px;grid-template-columns:1fr 1fr 1.5fr 1fr}
+.pd-app .pd-summary>div{background:#fff;border:1px solid var(--myc-line);border-left:4px solid var(--myc-accent);border-radius:12px;padding:14px 20px;box-shadow:var(--myc-shadow);min-height:86px;display:flex;flex-direction:column;justify-content:center}
+.pd-app .pd-summary>div:first-child{border-left:4px solid var(--myc-accent)}
+.pd-app .pd-summary strong{font-size:26px!important;font-weight:800;letter-spacing:-.5px}
+.pd-app .pd-summary span{font-size:13px!important;text-transform:none;color:var(--myc-muted);font-weight:600}
+.pd-app .pd-summary .pd-badge.success{background:#d7f3e6;color:#07613f}
+.pd-app .pd-summary .pd-badge.danger{background:#ffe1e1;color:#b3202a}
+
+/* Order information band */
+.pd-app .pd-order-status{margin:14px 24px 0;border:1px solid #bfe0d4;border-left:4px solid var(--myc-accent);background:#f3fbf8;border-radius:12px;padding:11px 16px}
+.pd-app .pd-order-status select{border:1px solid #a9c8bc;border-radius:8px;background:#fff;padding:6px 10px}
+
+/* Layout rhythm */
+.pd-app .pd-layout{padding:20px 24px 32px;gap:20px}
+.pd-app .pd-main>.pd-section-heading:first-child{margin-bottom:12px}
+.pd-app .pd-section-heading h2{font-weight:800}
+.pd-app .pd-grid-wrap{border-radius:14px;border:1px solid #c3d2cb;overflow:auto}
+.pd-app .pd-grid .pd-row-label{font-weight:700}
+.pd-app .pd-grid tbody td{height:38px}
+.pd-app .pd-team{border-radius:7px;height:28px;line-height:28px;font-weight:800}
+.pd-app .team-1{background:#b4ecdb;color:#053d2d}.pd-app .team-2{background:#62c4ad;color:#032f23}.pd-app .team-3{background:#0b5a48;color:#fff}
+.pd-app .pd-grid thead tr:first-child th{background:#d9eee6}
+.pd-app .pd-grid thead tr:last-child th{background:#f6faf8}
+.pd-app tr.pd-total th,.pd-app tr.pd-total td{background:#e4f0ec;border-top:1px solid #b5cbc2;font-weight:800}
+.pd-app .pd-grid tbody tr th[colspan],.pd-app .pd-grid tbody tr.pd-product th{background:#eef5f2;color:var(--myc-green);font-weight:800;letter-spacing:.2px;border-left:4px solid var(--myc-accent)}
+.pd-app .pd-matrix-modes button.active{background:var(--myc-green)}
+
+/* Cards below the grid */
+.pd-app .pd-closing-stock,.pd-app .pd-shift-details,.pd-app .pd-order-details{background:#fff;border-radius:14px;padding:18px 20px}
+.pd-app .pd-closing-stock .pd-command-table td,.pd-app .pd-closing-stock .pd-command-table th{padding:9px 14px}
+.pd-app .pd-closing-stock input,.pd-app .pd-bilan-heading input{border:1px solid #b7c6bf;border-radius:8px;background:#f9fbfa;padding:6px 10px}
+.pd-app .pd-command-table tbody tr:nth-child(even) td{background:#f8fbfa}
+.pd-app .pd-bilan tbody tr:nth-child(even)>*{background:#f8fbfa}
+
+/* Simulation side panel */
+.pd-app .pd-simulation{border-radius:14px;padding:18px;position:sticky;top:74px;max-height:calc(100dvh - 90px);overflow:auto;background:#fff}
+.pd-app .pd-simulation>*{border-radius:10px}
+.pd-app .pd-simulation h2{border-bottom:1px solid var(--myc-line);padding-bottom:12px;margin-bottom:14px}
+.pd-app .pd-simulation section,.pd-app .pd-simulation details{border:1px solid var(--myc-line);border-radius:12px;background:#f8fbfa;padding:14px;margin-bottom:12px}
+.pd-app .pd-simulation .pd-primary{width:100%}
+.pd-app .pd-summary{align-items:stretch}
+.pd-app .pd-summary>div.pd-workforce,.pd-app .pd-summary>.pd-workforce{flex-direction:row;align-items:center;justify-content:space-between}
+.pd-app .pd-summary>.pd-workforce svg{align-self:center;width:84px}
+.pd-app .pd-summary section{flex-wrap:nowrap}

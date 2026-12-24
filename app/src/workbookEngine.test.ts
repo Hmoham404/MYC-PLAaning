@@ -1,0 +1,10 @@
+import {it,expect} from 'vitest';
+import raw from './workbook-source.json';
+import {calculateWorkbook,formulaValue,type WorkbookSource} from './workbookEngine';
+const source=raw as WorkbookSource;
+it('reprend toutes les valeurs du classeur sans changer une cellule valide',()=>{const r=calculateWorkbook(source);expect(Object.keys(r.errors)).toEqual(['Q18']);expect(r.changed.size).toBe(0);expect(r.values.Q7).toBe(69000);expect(r.values.O7).toBe(60000);expect(r.values.AD9).toBe(17000)});
+it('une équipe d’assemblage supplémentaire recalcule immédiatement les stocks aval',()=>{const r=calculateWorkbook(source,{Q6:2});expect(r.values.Q7).toBe(78000);expect(r.values.R7).toBe(87000);expect(r.values.Q17).toBe(5000);expect(r.values.Q23).toBe(70000);expect(r.changed.has('Q7')).toBe(true);expect(r.values.Q12).toBe(64400)});
+it('une modification injection recalcule les deux stocks et le personnel',()=>{const r=calculateWorkbook(source,{Q10:2});expect(r.values.Q9).toBe(9600);expect(r.values.Q12).toBe(59600);expect(r.values.Q13).toBe(129600);expect(r.values.Q63).toBe(6);expect(r.values.Q65).toBe(4);expect(r.values.Q67).toBe(11)});
+it('la modification d’un stock initial se propage à travers les mois',()=>{const r=calculateWorkbook(source,{O7:70000});expect(r.values.Q7).toBe(79000);expect(Number(r.values.AD7)-Number(source.cells.AD7.v)).toBe(10000)});
+it('supporte SWITCH et les coefficients absolus sans exécuter de JavaScript',()=>{expect(formulaValue('of:=COM.MICROSOFT.SWITCH([.Q90];0;0;1)',()=>28.6)).toBe(1);expect(formulaValue('of:=([.Q57]*[.$B57])',a=>a==='Q57'?2:3)).toBe(6);expect(()=>formulaValue('globalThis.fetch("https://example.com")',()=>0)).toThrow()});
+it('vérifie les 6 532 formules contre leurs résultats numériques enregistrés',()=>{const r=calculateWorkbook(source,{},true);const mismatches=Object.entries(source.cells).filter(([address,c])=>c.f&&typeof c.v==='number'&&(typeof r.values[address]!=='number'||Math.abs(Number(r.values[address])-c.v)>1e-7)).map(([address,c])=>({address,source:c.v,result:r.values[address],formula:c.f}));expect(mismatches).toEqual([])});
