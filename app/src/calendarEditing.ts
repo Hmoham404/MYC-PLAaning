@@ -34,12 +34,13 @@ export function dayStatusRules(data:Data,date:string,status:DayStatus):Override[
  }
  return rules;
 }
-export function cellEditRules(data:Data,operation:string,from:string,to:string,quantity:number,hours:number):Override[]{
+export function cellEditRules(data:Data,operation:string,from:string,to:string,quantity:number,hours:number,shifts?:number):Override[]{
+ if(shifts!==undefined&&(!Number.isInteger(shifts)||shifts<0||shifts>3))throw Error('Choisissez 0, 1, 2 ou 3 postes.');
  checkRange(data,from,to);const op=data.operations.find(op=>op.id===operation);if(!op||isReceiptOperation(op))throw Error('Choisissez un processus de fabrication.');
  if(!Number.isSafeInteger(quantity)||quantity<1)throw Error('La quantité par poste doit être un entier positif.');
  if(!Number.isFinite(hours)||hours<=0||hours>12)throw Error('La durée par poste doit être comprise entre 0 et 12 h.');
  const rules:Override[]=[];
- for(let date=from;date<=to;date=addDays(date,1))if(calendarWorking(data,op,date))rules.push({operation,from:date,to:date,quantityPerShift:quantity,quantityReferenceHours:hours,dailyHours:hours});
+ for(let date=from;date<=to;date=addDays(date,1))if(calendarWorking(data,op,date))rules.push({operation,from:date,to:date,quantityPerShift:quantity,quantityReferenceHours:hours,dailyHours:hours,...(shifts!==undefined?{shifts}:{})});
  if(!rules.length)throw Error('Ce jour est fermé. Choisissez « Travaillé » dans le calendrier.');
  const proposed={...data,overrides:[...data.overrides,...rules]},weeks=new Set<string>();
  for(let date=from;date<=to;date=addDays(date,1)){
