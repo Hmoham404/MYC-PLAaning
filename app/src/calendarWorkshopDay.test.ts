@@ -31,7 +31,7 @@ it('un jour à l’arrêt ne remet pas le reste de la semaine à zéro et ne cha
 import {cellEditRules} from './calendarEditing';
 import {params as paramsOf} from './engine';
 it('permet de choisir 2 ou 3 postes pour une case, sans toucher aux autres jours',()=>{
- localStorage.clear();const data=restoreWorking(freshData(),true).data,op=data.operations.find(o=>o.id==='k-cover')!,date='2026-12-23',other='2026-12-24';
+ localStorage.clear();const data=restoreWorking(freshData(),true).data,op=data.operations.find((o:{id:string})=>o.id==='k-cover')!,date='2026-12-23',other='2026-12-24';
  const p=paramsOf(data,op,date),quantity=p.quantityPerShift!;
  expect(p.shifts).toBe(3);
  const two={...data,overrides:[...data.overrides,...cellEditRules(data,op.id,date,date,quantity,p.hours,2)]};
