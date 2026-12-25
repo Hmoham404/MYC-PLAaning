@@ -19,3 +19,11 @@ it('arrête un atelier un jour donné puis le remet en marche',()=>{
  for(const op of meta.operations)expect(calendarWorking(resumed,op,date)).toBe(true);
  expect(departmentDayRules(data,date,{'Métallisation':true})).toEqual([]);
 });
+
+it('un jour à l’arrêt ne remet pas le reste de la semaine à zéro et ne change pas le mode de calcul',()=>{
+ localStorage.clear();const data=restoreWorking(freshData(),true).data,date='2026-12-23';
+ const before=planOf(data),rules=departmentDayRules(data,date,{'Métallisation':false}),after=planOf({...data,overrides:[...data.overrides,...rules]});
+ expect(rules.every(r=>r.from===date&&r.to===date)).toBe(true);
+ for(const day of ['2026-12-22','2026-12-24','2026-12-25','2026-12-26'])for(const op of ['k-cover','k-print','k-assembly'])expect(after.cells[op+'|'+day]?.planned||0).toBe(before.cells[op+'|'+day]?.planned||0);
+ expect(data.settings.weeklyStaffing).toBeFalsy();
+});

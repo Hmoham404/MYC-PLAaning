@@ -56,7 +56,7 @@ export default function PlanDashboard({candidate,onApply,onEdit,onClose,onExport
  const result=calculation.plan||candidate.plan;
  const materialCoverage=calculation.coverage;
  const calculationStatus=calculation.pending?<div className="pd-calculation-status" role="status" aria-label="Calcul du planning" aria-live="polite"><LoaderCircle size={19} aria-hidden="true"/> Mise à jour du planning…</div>:null;
- const calendarDialog=calendarEdit?<CalendarEditingDialog key={calendarEdit.kind==='day'?'day:'+calendarEdit.date:'cell:'+calendarEdit.operation+calendarEdit.from+calendarEdit.to} selection={calendarEdit} data={simulated} result={result} canEdit={canEdit} onClose={()=>setCalendarEdit(null)} onDay={date=>setCalendarEdit({kind:'day',date})} onApply={rules=>{setWeeklyStaffing(true);setOverrides(previous=>[...previous,...rules]);setError('')}}/>:null;
+ const calendarDialog=calendarEdit?<CalendarEditingDialog key={calendarEdit.kind==='day'?'day:'+calendarEdit.date:'cell:'+calendarEdit.operation+calendarEdit.from+calendarEdit.to} selection={calendarEdit} data={simulated} result={result} canEdit={canEdit} onClose={()=>setCalendarEdit(null)} onDay={date=>setCalendarEdit({kind:'day',date})} onApply={rules=>{setOverrides(previous=>[...previous,...rules]);setError('')}}/>:null;
  const period=calendarPeriod(month,view),dates=period.dates;
  const sourceOperations=workbookSnapshotOperationIds(simulated);
  const operations=initial.operations.filter(o=>products.includes(o.product)&&(!sourceOperations||sourceOperations.has(o.id))),orders=simulated.orders.filter(o=>products.includes(o.product));
