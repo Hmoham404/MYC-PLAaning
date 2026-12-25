@@ -168,3 +168,14 @@
 .pd-day-workshop.off .pd-day-toggle button[aria-pressed=true]{background:#b3202a}
 .pd-day-note{color:var(--myc-muted);margin:0}
 .pd-day-workshops:disabled{opacity:.6}
+
+/* Day result: green when every workshop reached its objective, red otherwise */
+.pd-app .pd-grid thead th.pd-day-ok{background:#b9e8cf!important;color:#06502f;box-shadow:inset 0 -3px 0 #1c9a5c}
+.pd-app .pd-grid thead th.pd-day-ko{background:#f6c6c3!important;color:#8e1b24;box-shadow:inset 0 -3px 0 #c8323c}
+.pd-app .pd-grid td.pd-col-ok{background:rgba(60,185,120,.11)}
+.pd-app .pd-grid td.pd-col-ko{background:rgba(220,70,70,.11)}
+.pd-app .pd-bilan-heading{flex-wrap:wrap;gap:10px}
+.pd-app .pd-day-badge{font-weight:700;font-size:13px!important;padding:5px 12px;border-radius:999px}
+.pd-app .pd-day-badge.ok{background:#d3f0e0;color:#075c36}
+.pd-app .pd-day-badge.ko{background:#fbd7d4;color:#9a1d27}
+.pd-app .pd-bilan-actions{display:flex;gap:8px;margin-left:auto}

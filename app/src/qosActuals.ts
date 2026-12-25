@@ -1,3 +1,4 @@
+import type {Actual} from './model';
 import {type WorkbookSource,type SheetOverrides,type SheetResult} from './workbookEngine';
 import {weeklyProcesses,processDay,sheetAddress} from './weeklyPlanning';
 export type QosArticle={id:string;code:string;name:string;department:string};
@@ -56,3 +57,20 @@ export async function fetchQosSnapshot(signal?:AbortSignal):Promise<QosSnapshot>
  return {articles:articles as QosArticle[],records,at:new Date().toISOString()};
 }
 export function comparisonGoal(source:WorkbookSource,result:SheetResult,process:string,date:string){const p=weeklyProcesses.find(p=>p.id===process);return p&&date>=source.from&&date<=source.to?processDay(source,result,date,p).quantity:null}
+
+// QOS articles with a confirmed counterpart in the APS routing (codes from the MRP bill of materials).
+export const apsOperationByQosCode:Record<string,string>={'injection:2.1.30171':'k-cover','injection:2.1.30172':'k-base','injection:2.1.30173':'k-insert','welding:2.4.30049':'k-weld','screen-printing:2.4.30051':'k-print','metallization:2.3.30156':'k-meta-cover','metallization:2.4.30050':'k-meta-base','assembly:3.3.30273':'k-assembly'};
+// One APS actual per operation and day: conforming quantity and rejects declared in QOS, all shifts and machines added up.
+export function qosApsActuals(snapshot:QosSnapshot,operations:{id:string;machines:string[]}[],from:string,to:string):Actual[]{
+ const code=new Map(snapshot.articles.map(a=>[a.id,a.department+':'+a.code]));
+ const unique=new Map<string,QosRecord>();
+ for(const r of snapshot.records){const p=unique.get(r.id);if(!p||r.updated_at>=p.updated_at)unique.set(r.id,r)}
+ const days=new Map<string,Actual>();
+ for(const r of unique.values()){
+  const op=apsOperationByQosCode[code.get(r.article_id)||''];if(!op||r.date<from||r.date>to)continue;
+  const operation=operations.find(o=>o.id===op);if(!operation)continue;
+  const k=op+'|'+r.date,a=days.get(k)||{id:'qos-'+op+'-'+r.date,operation:op,date:r.date,machine:operation.machines[0]||op,shift:1,good:0,rejects:0,source:'qos'};
+  a.good+=r.good_qty;a.rejects+=r.startup_rejects+r.production_rejects;days.set(k,a);
+ }
+ return [...days.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.operation.localeCompare(b.operation));
+}
