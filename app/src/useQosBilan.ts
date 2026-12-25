@@ -3,10 +3,12 @@ import {fetchQosSnapshot,qosConfigured,qosDepartments} from './qosActuals';
 // Conforming quantity (good_qty) declared in QOS, summed per workshop and day.
 // This is the whole workshop total, all products included: it is not split by product.
 export type QosDaily={good:Record<string,number>;at:string|null;error:string;loading:boolean};
+// Never hit the network from automated tests.
+const enabled=qosConfigured&&import.meta.env.MODE!=='test';
 export function useQosBilan():QosDaily{
- const [state,setState]=useState<QosDaily>({good:{},at:null,error:'',loading:qosConfigured});
+ const [state,setState]=useState<QosDaily>({good:{},at:null,error:'',loading:enabled});
  useEffect(()=>{
-  if(!qosConfigured)return;
+  if(!enabled)return;
   let stop=false,running=false;
   async function load(){
    if(running||document.visibilityState==='hidden')return;running=true;
