@@ -155,3 +155,16 @@
 .pd-app .pd-summary>div.pd-workforce,.pd-app .pd-summary>.pd-workforce{flex-direction:row;align-items:center;justify-content:space-between}
 .pd-app .pd-summary>.pd-workforce svg{align-self:center;width:84px}
 .pd-app .pd-summary section{flex-wrap:nowrap}
+
+/* Day dialog: per-workshop switches */
+.pd-day-workshops{border:1px solid var(--myc-line);border-radius:12px;padding:12px 14px;margin:0;display:grid;gap:8px;background:#f8fbfa}
+.pd-day-workshops legend{padding:0 6px;font-weight:700;color:var(--myc-green)}
+.pd-day-workshop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #e1e9e5}
+.pd-day-workshop.off{background:#fdf1ef;border-color:#f1c9c4}
+.pd-day-workshop span{font-weight:600}
+.pd-day-toggle{display:inline-flex;border:1px solid #b7c6bf;border-radius:8px;overflow:hidden}
+.pd-day-toggle button{border:0;background:#fff;padding:6px 14px;color:var(--myc-muted);font-weight:600}
+.pd-day-toggle button[aria-pressed=true]{background:var(--myc-green);color:#fff}
+.pd-day-workshop.off .pd-day-toggle button[aria-pressed=true]{background:#b3202a}
+.pd-day-note{color:var(--myc-muted);margin:0}
+.pd-day-workshops:disabled{opacity:.6}

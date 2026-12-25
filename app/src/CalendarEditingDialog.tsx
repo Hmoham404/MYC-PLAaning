@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {X} from 'lucide-react';
 import {capacityPerShift,key,params} from './engine';
-import {calendarDayStatus,calendarWorking,cellEditRules,dayStatusRules,type DayStatus} from './calendarEditing';
+import {calendarDayStatus,calendarWorking,cellEditRules,dayStatusRules,departmentDays,departmentDayRules,type DayStatus} from './calendarEditing';
 import type {Data,Override,Plan} from './model';
 
 export type CalendarEditSelection={kind:'day';date:string}|{kind:'cell';operation:string;from:string;to:string};
@@ -17,10 +17,18 @@ export default function CalendarEditingDialog(props:Props){
  }}><header><h2>{title}</h2><button aria-label="Fermer la fenêtre du calendrier" onClick={props.onClose}><X size={20}/></button></header>{props.selection.kind==='day'?<DayForm {...props} date={props.selection.date}/>:<CellForm {...props} cell={props.selection}/>}</div></div>;
 }
 function DayForm({data,date,canEdit,onApply,onClose}:{data:Data;date:string;canEdit:boolean;onApply:Props['onApply'];onClose:()=>void}){
- const [status,setStatus]=useState<DayStatus>(calendarDayStatus(data,date)),[error,setError]=useState('');
- return <form onSubmit={event=>{event.preventDefault();try{onApply(dayStatusRules(data,date,status));onClose()}catch(error){setError(error instanceof Error?error.message:String(error))}}}>
+ const initialStatus=calendarDayStatus(data,date),groups=departmentDays(data,date);
+ const [status,setStatus]=useState<DayStatus>(initialStatus),[error,setError]=useState('');
+ const [wanted,setWanted]=useState<Record<string,boolean>>(()=>Object.fromEntries(groups.map(g=>[g.department,g.working])));
+ const workshopsEditable=canEdit&&status==='work';
+ return <form onSubmit={event=>{event.preventDefault();try{
+  let rules=status!==initialStatus?dayStatusRules(data,date,status):[];
+  if(status==='work'){const base={...data,overrides:[...data.overrides,...rules]};rules=[...rules,...departmentDayRules(base,date,wanted)]}
+  if(!rules.length){onClose();return}
+  onApply(rules);onClose()}catch(error){setError(error instanceof Error?error.message:String(error))}}}>
   <strong>{dateLabel(date)}</strong>
-  <label>Statut du jour<select aria-label="Statut du jour" value={status} disabled={!canEdit} onChange={event=>setStatus(event.target.value as DayStatus)}><option value="work">Travaillé</option><option value="leave">Congé</option><option value="rest">Repos</option></select></label>
+  <label>Statut du jour<select aria-label="Statut du jour" value={status} disabled={!canEdit} onChange={event=>{const next=event.target.value as DayStatus;setStatus(next);if(next==='work'&&initialStatus!=='work')setWanted(Object.fromEntries(groups.map(g=>[g.department,true])))}}><option value="work">Travaillé</option><option value="leave">Congé</option><option value="rest">Repos</option></select></label>
+  {status==='work'?<fieldset className="pd-day-workshops" disabled={!workshopsEditable}><legend>Ateliers ce jour-là</legend>{groups.map(g=><div key={g.department} className={wanted[g.department]?'pd-day-workshop on':'pd-day-workshop off'}><span>{g.department}</span><div role="group" aria-label={'Atelier '+g.department} className="pd-day-toggle"><button type="button" aria-pressed={!!wanted[g.department]} onClick={()=>setWanted({...wanted,[g.department]:true})}>En marche</button><button type="button" aria-pressed={!wanted[g.department]} onClick={()=>setWanted({...wanted,[g.department]:false})}>Arrêt</button></div></div>)}</fieldset>:<p className="pd-day-note">Toute l’usine est arrêtée ce jour-là. Choisissez « Travaillé » pour régler les ateliers un par un.</p>}
   {error&&<div className="pd-dialog-error" role="alert">{error}</div>}
   <div className="pd-calendar-dialog-actions"><button type="button" className="pd-outline" onClick={onClose}>Annuler</button><button className="pd-primary" disabled={!canEdit}>Appliquer le jour</button></div>
  </form>;

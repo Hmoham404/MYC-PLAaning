@@ -51,3 +51,31 @@ export function cellEditRules(data:Data,operation:string,from:string,to:string,q
  }
  return rules;
 }
+
+// Per-workshop day control: stop (or resume) every production process of a workshop on one date.
+export type DepartmentDay={department:string;operations:Operation[];working:boolean};
+const productionOperations=(data:Data)=>data.operations.filter(op=>!isReceiptOperation(op)&&data.products.some(p=>p.id===op.product&&!p.archived));
+export function departmentDays(data:Data,date:string):DepartmentDay[]{
+ const groups=new Map<string,Operation[]>();
+ for(const op of productionOperations(data))groups.set(op.department,[...(groups.get(op.department)||[]),op]);
+ return [...groups].map(([department,operations])=>({department,operations,working:operations.some(op=>calendarWorking(data,op,date))}));
+}
+export function departmentDayRules(data:Data,date:string,wanted:Record<string,boolean>):Override[]{
+ checkRange(data,date,date);
+ const rules:Override[]=[];
+ for(const group of departmentDays(data,date)){
+  const target=wanted[group.department];if(target===undefined||target===group.working)continue;
+  for(const op of group.operations){
+   if(!target&&calendarWorking(data,op,date))rules.push({operation:op.id,from:date,to:date,closed:true,calendarLabel:'Arrêt '+group.department,calendarId:'dept-'+date+'-'+op.id+'-'+crypto.randomUUID()});
+   if(target&&!calendarWorking(data,op,date)){const p=params(data,op,date);rules.push({operation:op.id,from:date,to:date,closed:false,workSaturday:true,workSunday:true,...(!p.shifts&&!p.fixedShifts&&op.shifts>0?{shifts:op.shifts}:{})})}
+  }
+ }
+ // Resuming work must not push a machine team past 48 h in the week.
+ const proposed={...data,overrides:[...data.overrides,...rules]};
+ for(const rule of rules.filter(r=>r.closed===false)){
+  const op=data.operations.find(o=>o.id===rule.operation)!,dates=weekDates(date);
+  const total=dates.reduce((n,day)=>n+(calendarWorking(proposed,op,day)?params(proposed,op,day).hours:0),0);
+  if(total>48+1e-8)throw Error(`Reprendre ${op.department} porte la semaine à ${total.toLocaleString('fr-FR')} h par équipe. Maximum : 48 h.`);
+ }
+ return rules;
+}

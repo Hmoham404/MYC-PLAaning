@@ -1,0 +1,21 @@
+// @vitest-environment jsdom
+import {it,expect} from 'vitest';
+import {departmentDays,departmentDayRules,calendarWorking} from './calendarEditing';
+import {restore as restoreWorking} from './AutoPlanner';
+import {fresh as freshData} from './persistence';
+import {plan as planOf} from './engine';
+it('arrête un atelier un jour donné puis le remet en marche',()=>{
+ localStorage.clear();const data=restoreWorking(freshData(),true).data,date='2026-12-23';
+ const meta=departmentDays(data,date).find(g=>g.department==='Métallisation')!;
+ expect(meta.working).toBe(true);
+ const off=departmentDayRules(data,date,{'Métallisation':false});
+ expect(off.length).toBe(meta.operations.length);
+ const stopped={...data,overrides:[...data.overrides,...off]};
+ const p=planOf(stopped);
+ for(const op of meta.operations){expect(calendarWorking(stopped,op,date)).toBe(false);expect(p.cells[op.id+'|'+date]?.planned||0).toBe(0)}
+ expect(departmentDays(stopped,date).find(g=>g.department==='Injection')!.working).toBe(true);
+ const on=departmentDayRules(stopped,date,{'Métallisation':true});
+ const resumed={...stopped,overrides:[...stopped.overrides,...on]};
+ for(const op of meta.operations)expect(calendarWorking(resumed,op,date)).toBe(true);
+ expect(departmentDayRules(data,date,{'Métallisation':true})).toEqual([]);
+});
